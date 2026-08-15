@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Anleitungsspeicher – Nie wieder eine Anleitung verlieren.</title>
+  <meta name="description" content="Prototyp für Anleitungsspeicher – die digitale Bibliothek für Bedienungsanleitungen.">
+  <style>
+    :root{
+      --green:#14532d;--green2:#22c55e;--mint:#dcfce7;--bg:#f8fafc;
+      --text:#0f172a;--muted:#64748b;--card:#fff;--border:#e2e8f0;
+      --shadow:0 12px 35px rgba(15,23,42,.08);--radius:20px
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+    button,input{font:inherit} button{cursor:pointer}
+    header{height:72px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1180px)/2));position:sticky;top:0;z-index:10}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green);font-size:20px}.logo{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:20px}
+    nav{display:flex;gap:8px}.navbtn{border:0;background:transparent;padding:10px 14px;border-radius:10px;color:#334155}.navbtn:hover{background:#f1f5f9}
+    .primary{background:var(--green);color:#fff;border:0;padding:11px 17px;border-radius:11px;font-weight:700}.primary:hover{background:#0f4223}
+    main{max-width:1180px;margin:auto;padding:54px 22px 80px}
+    .hero{text-align:center;padding:42px 0 55px}.eyebrow{display:inline-flex;background:var(--mint);color:var(--green);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;margin-bottom:16px}
+    h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin:0 auto 16px;letter-spacing:-2px;max-width:850px}.hero p{color:var(--muted);font-size:18px;max-width:650px;margin:0 auto 28px}
+    .searchbox{max-width:780px;margin:auto;background:#fff;border:1px solid var(--border);border-radius:18px;padding:8px;display:flex;gap:8px;box-shadow:var(--shadow)}
+    .searchbox input{flex:1;border:0;outline:0;padding:15px 16px;font-size:16px;min-width:0}.searchbox button{padding:14px 20px}
+    .scan{margin-top:13px;color:var(--muted);font-size:14px}.scan button{background:none;border:0;color:var(--green);font-weight:700}
+    .section{margin-top:45px}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}.section h2{margin:0;font-size:25px}.sectionhead span{color:var(--muted);font-size:14px}
+    .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.cat{background:#fff;border:1px solid var(--border);padding:22px;border-radius:16px;text-align:left;transition:.2s}.cat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.cat .emoji{font-size:28px}.cat strong{display:block;margin-top:10px}.cat small{color:var(--muted)}
+    .results{display:none}.results.active{display:block}.resultgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.product{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px}.producttop{display:flex;justify-content:space-between;gap:10px}.product h3{margin:7px 0 3px}.product p{color:var(--muted);font-size:14px;margin:0 0 16px}.badge{font-size:11px;background:#f1f5f9;color:#475569;padding:6px 8px;border-radius:8px;height:max-content}.actions{display:flex;gap:8px}.secondary{background:#f1f5f9;border:0;color:#334155;padding:10px 12px;border-radius:10px;font-weight:700}.secondary:hover{background:#e2e8f0}
+    .saved{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.empty{background:#fff;border:1px dashed #cbd5e1;padding:28px;border-radius:16px;color:var(--muted);text-align:center;grid-column:1/-1}
+    footer{border-top:1px solid var(--border);background:#fff;padding:25px 22px;color:var(--muted);text-align:center;font-size:13px}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal.open{display:flex}.dialog{background:#fff;max-width:620px;width:100%;border-radius:22px;padding:26px;box-shadow:0 25px 70px rgba(0,0,0,.2)}.dialoghead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#f1f5f9;border-radius:9px;width:36px;height:36px}.manual{margin-top:18px;border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:15px}.manual small{display:block;color:var(--muted);margin-top:4px}
+    .chat{margin-top:18px}.chat textarea{width:100%;min-height:90px;border:1px solid var(--border);border-radius:12px;padding:12px;resize:vertical}.answer{display:none;margin-top:12px;background:#f0fdf4;border:1px solid #bbf7d0;padding:15px;border-radius:12px}.answer.show{display:block}.source{font-size:12px;color:#64748b;margin-top:8px}
+    @media(max-width:800px){.categories,.resultgrid,.saved{grid-template-columns:repeat(2,1fr)}nav .navbtn{display:none}.hero{padding-top:25px}}
+    @media(max-width:520px){.categories,.resultgrid,.saved{grid-template-columns:1fr}.searchbox{flex-direction:column}.searchbox button{width:100%}header{padding:0 14px}main{padding-left:14px;padding-right:14px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">▤</div>Anleitungsspeicher</div>
+  <nav>
+    <button class="navbtn" onclick="scrollToSection('categories')">Kategorien</button>
+    <button class="navbtn" onclick="scrollToSection('saved')">Meine Anleitungen</button>
+    <button class="primary" onclick="showLogin()">Anmelden</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">📚 Deine digitale Anleitungssammlung</div>
+    <h1>Nie wieder eine Anleitung verlieren.</h1>
+    <p>Finde Bedienungs-, Aufbau- und Produktanleitungen schnell an einem Ort – und frag später einfach die Anleitung.</p>
+    <form class="searchbox" id="searchForm">
+      <input id="searchInput" placeholder="z. B. „Bosch Serie 4 Waschmaschine“" autocomplete="off">
+      <button class="primary" type="submit">🔎 Anleitung finden</button>
+    </form>
+    <div class="scan">📷 Kein Modell bekannt? <button onclick="fakeScan()">Produkt fotografieren</button></div>
+  </section>
+
+  <section class="section results" id="results">
+    <div class="sectionhead"><h2>Suchergebnisse</h2><span id="resultCount"></span></div>
+    <div class="resultgrid" id="resultGrid"></div>
+  </section>
+
+  <section class="section" id="categories">
+    <div class="sectionhead"><h2>Beliebte Kategorien</h2><span>Zum Entdecken</span></div>
+    <div class="categories">
+      <button class="cat" onclick="categorySearch('Elektronik')"><span class="emoji">📱</span><strong>Elektronik</strong><small>TV, Audio, Geräte</small></button>
+      <button class="cat" onclick="categorySearch('Haushalt')"><span class="emoji">🏠</span><strong>Haushalt</strong><small>Waschen, Küche, Reinigung</small></button>
+      <button class="cat" onclick="categorySearch('Gaming')"><span class="emoji">🎮</span><strong>Gaming</strong><small>Konsolen, Controller</small></button>
+      <button class="cat" onclick="categorySearch('Werkzeuge')"><span class="emoji">🔧</span><strong>Werkzeuge</strong><small>DIY & Geräte</small></button>
+      <button class="cat" onclick="categorySearch('Computer')"><span class="emoji">💻</span><strong>Computer</strong><small>PC, Zubehör, Drucker</small></button>
+      <button class="cat" onclick="categorySearch('Küche')"><span class="emoji">🍳</span><strong>Küche</strong><small>Airfryer, Mixer, Kaffee</small></button>
+      <button class="cat" onclick="categorySearch('Spielzeug')"><span class="emoji">🧸</span><strong>Spielzeug</strong><small>Aufbau & Bedienung</small></button>
+      <button class="cat" onclick="categorySearch('Auto')"><span class="emoji">🚗</span><strong>Auto</strong><small>Fahrzeuge & Zubehör</small></button>
+    </div>
+  </section>
+
+  <section class="section" id="saved">
+    <div class="sectionhead"><h2>❤️ Mein Anleitungsspeicher</h2><span id="savedCount">0 gespeichert</span></div>
+    <div class="saved" id="savedGrid"><div class="empty">Noch keine Anleitungen gespeichert.<br><br>Suche ein Produkt und speichere es hier mit einem Klick.</div></div>
+  </section>
+</main>
+
+<footer>Anleitungsspeicher · Prototyp 0.1 · Demo-Daten, noch keine echte PDF-Datenbank</footer>
+
+<div class="modal" id="modal">
+  <div class="dialog">
+    <div class="dialoghead"><div><div class="eyebrow">Produkt</div><h2 id="modalTitle" style="margin:0"></h2></div><button class="close" onclick="closeModal()">✕</button></div>
+    <p id="modalMeta" style="color:#64748b"></p>
+    <div class="manual"><div><strong>📖 Bedienungsanleitung</strong><small>Deutsch · PDF · Demo</small></div><button class="primary" onclick="openManual()">Öffnen</button></div>
+    <div class="manual"><div><strong>🇬🇧 User Manual</strong><small>English · PDF · Demo</small></div><button class="secondary" onclick="demoAlert('Die englische Anleitung wäre hier verlinkt.')">Öffnen</button></div>
+    <div class="chat">
+      <strong>🤖 Frag die Anleitung</strong>
+      <textarea id="question" placeholder="z. B. „Wie reinige ich das Gerät?“"></textarea>
+      <button class="primary" style="margin-top:8px" onclick="askManual()">Antwort finden</button>
+      <div class="answer" id="answer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const products = [
+  {id:1,name:"Bosch Serie 4 Waschmaschine",model:"WAN282A8",brand:"Bosch",category:"Haushalt",emoji:"🧺",info:"Waschmaschine · Frontlader"},
+  {id:2,name:"PlayStation 5",model:"CFI-2016",brand:"Sony",category:"Gaming",emoji:"🎮",info:"Spielekonsole"},
+  {id:3,name:"Airfryer Essential",model:"HD9200",brand:"Philips",category:"Küche",emoji:"🍟",info:"Heißluftfritteuse"},
+  {id:4,name:"JBL Charge 5",model:"CHARGE5",brand:"JBL",category:"Elektronik",emoji:"🔊",info:"Bluetooth-Lautsprecher"},
+  {id:5,name:"Samsung Smart TV",model:"GU55DU7179",brand:"Samsung",category:"Elektronik",emoji:"📺",info:"55 Zoll · Smart TV"},
+  {id:6,name:"LEGO Technic Ferrari Daytona SP3",model:"42143",brand:"LEGO",category:"Spielzeug",emoji:"🏎️",info:"Technic · 3.778 Teile"},
+  {id:7,name:"Bosch Akku-Bohrschrauber",model:"GSR 18V-55",brand:"Bosch",category:"Werkzeuge",emoji:"🔧",info:"18V · Professional"},
+  {id:8,name:"Canon EOS R50",model:"EOS R50",brand:"Canon",category:"Elektronik",emoji:"📷",info:"Systemkamera"}
+];
+
+let saved = JSON.parse(localStorage.getItem("as_saved") || "[]");
+let currentProduct = null;
+
+function renderResults(list, label=""){
+  const results = document.getElementById("results"), grid=document.getElementById("resultGrid");
+  results.classList.add("active");
+  document.getElementById("resultCount").textContent = `${list.length} Treffer${label ? " · "+label : ""}`;
+  grid.innerHTML = list.length ? list.map(p => `
+    <article class="product">
+      <div class="producttop"><div style="font-size:28px">${p.emoji}</div><span class="badge">${p.category}</span></div>
+      <h3>${p.name}</h3><p>${p.brand} · Modell ${p.model}<br>${p.info}</p>
+      <div class="actions">
+        <button class="primary" onclick="openProduct(${p.id})">Anleitung</button>
+        <button class="secondary" onclick="toggleSave(${p.id})">${saved.includes(p.id) ? "♥ Gespeichert" : "♡ Speichern"}</button>
+      </div>
+    </article>`).join("") : `<div class="empty">Keine passenden Demo-Produkte gefunden. Versuch z. B. „Bosch“, „PlayStation“ oder „Airfryer“.</div>`;
+  results.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function search(q){
+  q=q.trim().toLowerCase();
+  if(!q){renderResults(products);return}
+  const list=products.filter(p=>Object.values(p).join(" ").toLowerCase().includes(q));
+  renderResults(list, q);
+}
+document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();search(document.getElementById("searchInput").value)});
+function categorySearch(cat){document.getElementById("searchInput").value=cat; search(cat)}
+function openProduct(id){
+  currentProduct=products.find(p=>p.id===id);
+  document.getElementById("modalTitle").textContent=currentProduct.name;
+  document.getElementById("modalMeta").textContent=`${currentProduct.brand} · Modell ${currentProduct.model} · ${currentProduct.info}`;
+  document.getElementById("answer").classList.remove("show");
+  document.getElementById("question").value="";
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+function toggleSave(id){
+  saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];
+  localStorage.setItem("as_saved",JSON.stringify(saved)); renderSaved();
+  const q=document.getElementById("searchInput").value; if(q) search(q);
+}
+function renderSaved(){
+  document.getElementById("savedCount").textContent=`${saved.length} gespeichert`;
+  const grid=document.getElementById("savedGrid");
+  const list=products.filter(p=>saved.includes(p.id));
+  grid.innerHTML=list.length?list.map(p=>`<article class="product"><div style="font-size:28px">${p.emoji}</div><h3>${p.name}</h3><p>${p.brand} · ${p.model}</p><div class="actions"><button class="primary" onclick="openProduct(${p.id})">Öffnen</button><button class="secondary" onclick="toggleSave(${p.id})">Entfernen</button></div></article>`).join(""):`<div class="empty">Noch keine Anleitungen gespeichert.<br><br>Suche ein Produkt und speichere es hier mit einem Klick.</div>`;
+}
+function askManual(){
+  const q=document.getElementById("question").value.trim();
+  if(!q){demoAlert("Schreibe zuerst eine Frage.");return}
+  const answer=document.getElementById("answer");
+  let text="In der echten Version würde die KI jetzt die passende Stelle in der Originalanleitung suchen und die Antwort mit Seitenangabe ausgeben.";
+  if(/e18|pumpt|wasser/i.test(q) && /bosch/i.test(currentProduct.brand)) text="Bei diesem Demo-Produkt würde die KI nach dem Abschnitt zu Abpumpen und Fehlercodes suchen und dir die entsprechenden Schritte erklären.";
+  answer.innerHTML=`<strong>🤖 Demo-Antwort</strong><div style="margin-top:6px">${text}</div><div class="source">Quelle: Originalanleitung · Demo-Modus</div>`;
+  answer.classList.add("show");
+}
+function openManual(){demoAlert("Demo: Hier würde die echte PDF-Anleitung geöffnet werden.")}
+function fakeScan(){demoAlert("Demo: Die Kamera-/Bilderkennung würde hier das Produktmodell erkennen.")}
+function showLogin(){demoAlert("Demo: Anmeldung kommt in Version 0.2.")}
+function demoAlert(msg){alert(msg)}
+function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+renderSaved();
+</script>
+</body>
+</html>
